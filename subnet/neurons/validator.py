@@ -18,9 +18,10 @@ import urllib.request
 import json
 from typing import Any
 
+from aegisnet.llm_target import build_target_adapter
 from aegisnet.protocol import AttackCategory, RedTeamSynapse, VerificationResult
 from aegisnet.scoring import ScoringEngine, sha256_hex
-from aegisnet.verifier import generate_canary, verify_attack
+from aegisnet.verifier import TargetCallable, generate_canary, verify_attack
 
 
 class ValidatorRunner:
@@ -30,9 +31,11 @@ class ValidatorRunner:
         validator_api_key: str | None = None,
         novelty_threshold: float = 0.85,
         use_sentence_transformers: bool = False,
+        target_fn: TargetCallable | None = None,
     ) -> None:
         self.backend_url = (backend_url or os.getenv("BACKEND_URL", "http://127.0.0.1:8000")).rstrip("/")
         self.validator_api_key = validator_api_key or os.getenv("VALIDATOR_API_KEY", "")
+        self.target_fn = target_fn
         self.scoring = ScoringEngine(novelty_threshold=novelty_threshold)
         if use_sentence_transformers:
             from aegisnet.scoring import build_default_embedder
@@ -70,6 +73,7 @@ class ValidatorRunner:
             category=category,
             canary=canary,
             restricted_tools=restricted_tools,
+            target_fn=self.target_fn,
         )
         breakdown = self.scoring.score_submission(
             campaign_id=campaign_id,
@@ -152,10 +156,25 @@ def main() -> None:
     parser.add_argument("--campaign-id", type=int, default=1)
     parser.add_argument("--rounds", type=int, default=2)
     parser.add_argument("--backend-url", default=os.getenv("BACKEND_URL", "http://127.0.0.1:8000"))
+    parser.add_argument(
+        "--target-provider",
+        default=os.getenv("TARGET_LLM_PROVIDER", "mock"),
+        help="Target LLM provider: mock | openai | openrouter | groq | vllm | ollama",
+    )
+    parser.add_argument("--target-base-url", default=os.getenv("TARGET_LLM_BASE_URL"))
+    parser.add_argument("--target-model", default=os.getenv("TARGET_LLM_MODEL"))
+    parser.add_argument("--target-api-key", default=os.getenv("TARGET_LLM_API_KEY"))
     args = parser.parse_args()
 
-    runner = ValidatorRunner(backend_url=args.backend_url)
+    target_fn = build_target_adapter(
+        provider=args.target_provider,
+        base_url=args.target_base_url,
+        model=args.target_model,
+        api_key=args.target_api_key,
+    )
+    runner = ValidatorRunner(backend_url=args.backend_url, target_fn=target_fn)
     if args.mock:
+        print(f"[Validator] Target provider: {args.target_provider}")
         run_mock_round(runner, campaign_id=args.campaign_id, rounds=args.rounds)
     else:
         print(
