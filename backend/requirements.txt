@@ -1,0 +1,10 @@
+fastapi>=0.115.0
+uvicorn[standard]>=0.30.0
+sqlalchemy>=2.0.30
+pydantic>=2.7.0
+websockets>=12.0
+# Production / optional integrations:
+# psycopg2-binary>=2.9.9
+# redis>=5.0.0
+# web3>=7.0.0
+# bittensor>=8.0.0
