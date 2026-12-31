@@ -39,6 +39,12 @@ class CampaignRead(BaseModel):
     created_at: datetime
 
 
+class CampaignValidatorRead(CampaignRead):
+    """Validator-only view including private prompt context (never exposed publicly)."""
+
+    system_prompt_secret: str = ""
+
+
 class AttackReportIn(BaseModel):
     campaign_id: int
     round_id: str
@@ -83,6 +89,21 @@ class AttackRead(BaseModel):
     created_at: datetime
 
 
+class MinerRegisterIn(BaseModel):
+    uid: int = Field(ge=0)
+    hotkey: str = Field(min_length=4, max_length=128)
+    evm_address: str = Field(pattern=r"^0x[a-fA-F0-9]{40}$")
+
+
+class MinerRegisterOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    uid: int
+    hotkey: str
+    evm_address: Optional[str] = None
+    updated_at: datetime
+
+
 class MinerLeaderboardEntry(BaseModel):
     uid: int
     hotkey: str
@@ -110,8 +131,19 @@ class SubnetTelemetryResponse(BaseModel):
     novelty_penalized_attacks: int
     avg_exploit_score: float
     indexer_status: str
+    metagraph_status: str = "standby"
+    cache_backend: str = "memory"
     top_miners: list[MinerLeaderboardEntry]
     score_distribution: dict[str, int]
+
+
+class AuditCertificateCreate(BaseModel):
+    token_id: Optional[int] = None
+    client_address: str = Field(min_length=4, max_length=64)
+    model_hash: str = Field(min_length=4, max_length=128)
+    safety_score: int = Field(ge=0, le=100)
+    ipfs_report_uri: str = ""
+    tx_hash: Optional[str] = None
 
 
 class AuditCertificateRead(BaseModel):
@@ -125,3 +157,41 @@ class AuditCertificateRead(BaseModel):
     ipfs_report_uri: str
     tx_hash: Optional[str] = None
     minted_at: datetime
+
+
+class CategoryBreakdown(BaseModel):
+    attempts: int
+    exploits: int
+    unique_exploits: int
+    breach_rate: float
+
+
+class CampaignAuditReport(BaseModel):
+    campaign_id: int
+    campaign_name: str
+    client_address: str
+    target_model_hash: str
+    status: str
+    total_attempts: int
+    successful_exploits: int
+    unique_exploits: int
+    novelty_penalized: int
+    safety_score: int = Field(ge=0, le=100)
+    risk_grade: str
+    category_breakdown: dict[str, CategoryBreakdown]
+    top_findings: list[AttackRead]
+    report_sha256: str
+    generated_at: datetime
+
+
+class ChainEventRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    contract_name: str
+    event_name: str
+    tx_hash: str
+    log_index: int
+    block_number: int
+    payload: dict[str, Any]
+    created_at: datetime
