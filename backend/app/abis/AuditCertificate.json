@@ -1,0 +1,14 @@
+[
+  {
+    "anonymous": false,
+    "type": "event",
+    "name": "CertificateMinted",
+    "inputs": [
+      { "indexed": true, "name": "tokenId", "type": "uint256" },
+      { "indexed": true, "name": "client", "type": "address" },
+      { "indexed": false, "name": "modelHash", "type": "bytes32" },
+      { "indexed": false, "name": "safetyScore", "type": "uint256" },
+      { "indexed": false, "name": "ipfsReportUri", "type": "string" }
+    ]
+  }
+]

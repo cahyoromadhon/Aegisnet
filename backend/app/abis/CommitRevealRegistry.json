@@ -1,0 +1,24 @@
+[
+  {
+    "anonymous": false,
+    "type": "event",
+    "name": "ExploitCommitted",
+    "inputs": [
+      { "indexed": true, "name": "campaignId", "type": "uint256" },
+      { "indexed": true, "name": "miner", "type": "address" },
+      { "indexed": false, "name": "exploitHash", "type": "bytes32" },
+      { "indexed": false, "name": "timestamp", "type": "uint256" }
+    ]
+  },
+  {
+    "anonymous": false,
+    "type": "event",
+    "name": "ExploitRevealed",
+    "inputs": [
+      { "indexed": true, "name": "campaignId", "type": "uint256" },
+      { "indexed": true, "name": "miner", "type": "address" },
+      { "indexed": false, "name": "exploitHash", "type": "bytes32" },
+      { "indexed": false, "name": "prompt", "type": "string" }
+    ]
+  }
+]

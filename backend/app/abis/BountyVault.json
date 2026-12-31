@@ -1,0 +1,35 @@
+[
+  {
+    "anonymous": false,
+    "type": "event",
+    "name": "CampaignCreated",
+    "inputs": [
+      { "indexed": true, "name": "campaignId", "type": "uint256" },
+      { "indexed": true, "name": "client", "type": "address" },
+      { "indexed": false, "name": "targetModelHash", "type": "bytes32" },
+      { "indexed": false, "name": "bountyAmount", "type": "uint256" },
+      { "indexed": false, "name": "duration", "type": "uint256" },
+      { "indexed": false, "name": "difficultyTier", "type": "uint8" }
+    ]
+  },
+  {
+    "anonymous": false,
+    "type": "event",
+    "name": "BountyDistributed",
+    "inputs": [
+      { "indexed": true, "name": "campaignId", "type": "uint256" },
+      { "indexed": false, "name": "topMiners", "type": "address[]" },
+      { "indexed": false, "name": "amounts", "type": "uint256[]" }
+    ]
+  },
+  {
+    "anonymous": false,
+    "type": "event",
+    "name": "CampaignRefunded",
+    "inputs": [
+      { "indexed": true, "name": "campaignId", "type": "uint256" },
+      { "indexed": true, "name": "client", "type": "address" },
+      { "indexed": false, "name": "amount", "type": "uint256" }
+    ]
+  }
+]
